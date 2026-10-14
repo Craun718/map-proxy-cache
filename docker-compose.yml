@@ -1,0 +1,14 @@
+services:
+  proxy:
+    image: nginx:1.27-alpine
+    environment:
+      TIANDITU_TOKEN: ${TIANDITU_TOKEN:?请在 .env 中设置 TIANDITU_TOKEN}
+      NGINX_ENVSUBST_FILTER: ^TIANDITU_TOKEN$
+    volumes:
+      - ./nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - tile-cache:/var/cache/nginx/tiles
+    ports:
+      - "8080:80"
+
+volumes:
+  tile-cache:

@@ -1,0 +1,64 @@
+# 缓存存储配置
+# levels=1:2       磁盘目录层级（a/ab/abcdef 格式），减少单目录文件数
+# keys_zone=100m   共享内存区域，存储缓存键索引，100MB 可索引约 80 万条
+# max_size=100g    磁盘缓存总上限 100GB，超出后按 LRU 淘汰
+# inactive=30d     超过 30 天未被访问的缓存条目自动删除
+proxy_cache_path /var/cache/nginx/tiles
+    levels=1:2
+    keys_zone=tiles:100m
+    max_size=100g
+    inactive=30d
+    use_temp_path=off;
+
+server {
+    listen 80;
+    server_name _;
+
+    # 健康检查
+    location = /health {
+        access_log off;
+        return 200 "ok\n";
+    }
+
+    # 切片代理
+    # 匹配 /{layer}/{z}/{x}/{y}.ext，layer 为天地图图层名（vec/img/cva/cia/ter/cta）
+    # z/x/y 为切片坐标，扩展名可选
+    location ~* ^/(?<layer>\w+)/(?<z>\d+)/(?<x>\d+)/(?<y>\d+)(?:\.\w+)?$ {
+        # 启动时由官方 Nginx 镜像从环境变量填入天地图 token
+        # ${layer}_w 会根据请求的 layer 自动变成 vec_w/img_w 等
+        set $upstream_url "https://t0.tianditu.gov.cn/DataServer?T=${layer}_w&x=$x&y=$y&l=$z&tk=${TIANDITU_TOKEN}";
+
+        proxy_pass $upstream_url;
+
+        # 缓存设置
+        proxy_cache tiles;
+        proxy_cache_key "$layer/$z/$x/$y";
+        # 并发请求同一个切片时只放一个请求去上游，其余等待结果（防击穿）
+        proxy_cache_lock on;
+        proxy_cache_lock_age 10s;
+        proxy_cache_lock_timeout 5s;
+        # 上游返回 200 时缓存 30 天
+        proxy_cache_valid 200 30d;
+        # 上游挂了/超时时，返回过期的旧缓存而不是报错
+        proxy_cache_use_stale error timeout updating;
+
+        # 上游请求头
+        proxy_set_header Host t0.tianditu.gov.cn;
+        proxy_set_header User-Agent "Mozilla/5.0 (compatible; tiles-proxy/1.0)";
+
+        # TLS 设置（天地图走 HTTPS）
+        proxy_ssl_server_name on;
+        proxy_ssl_name t0.tianditu.gov.cn;
+        proxy_ssl_protocols TLSv1.2 TLSv1.3;
+
+        # 丢弃上游的 Set-Cookie，防止影响缓存
+        proxy_ignore_headers Set-Cookie;
+        proxy_hide_header Set-Cookie;
+
+        # 响应头：X-Cache-Status 值为 HIT（命中）或 MISS（未命中）
+        add_header X-Cache-Status $upstream_cache_status always;
+        # 浏览器端缓存 7 天
+        expires 7d;
+        add_header Cache-Control "public, immutable";
+    }
+}
