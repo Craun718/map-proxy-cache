@@ -1,4 +1,4 @@
-# tiles-proxy
+# map-proxy-cache
 
 Nginx 切片缓存代理，默认使用天地图，支持配置其他 XYZ 图源，Docker 一键启动。
 
@@ -19,7 +19,7 @@ Docker Compose 自动读取 `.env` 并传入图源配置，Nginx 启动时根据
 在 `.env` 中配置：
 
 | 变量 | 用途 |
-|------|------|
+| ------ | ------ |
 | `TILE_UPSTREAM_URL` | 上游 URL 模板，支持 `$layer`、`$z`、`$x`、`$y` 和 `$tile_api_key` |
 | `TILE_UPSTREAM_HOST` | 上游 Host 和 TLS SNI 域名，不含协议或端口 |
 | `TILE_API_KEY` | API Key 或 Token，无需鉴权时留空 |
@@ -40,14 +40,16 @@ URL 不使用 `$layer` 时，可使用任意图层名。缓存按完整上游 UR
 
 ## 请求格式
 
-```
+```bash
 http://localhost:8080/{layer}/{z}/{x}/{y}.png
 ```
+
+以上地址使用默认端口；若修改了 `PROXY_PORT`，请将 `8080` 替换为对应端口。
 
 默认图源下，`{layer}` 对应天地图图层：
 
 | layer | 说明 |
-|-------|------|
+| ------- | ------ |
 | `vec` | 矢量底图 |
 | `cva` | 矢量注记 |
 | `img` | 影像底图 |
@@ -57,8 +59,13 @@ http://localhost:8080/{layer}/{z}/{x}/{y}.png
 
 ## 验证代理
 
-启动代理后，在浏览器中打开 [leaflet-test.html](leaflet-test.html)。页面会请求 `http://localhost:8080`，
-显示成功和失败的瓦片数量；可以切换图层，或填写其他代理地址。若页面来自 HTTPS 网站，浏览器可能会拦截对本机 HTTP 代理的请求；直接打开此 HTML 文件或通过本机 HTTP 服务访问。
+启动代理后，在浏览器中打开本地的 [index.html](index.html)。在「代理地址」中填写
+`http://localhost:8080`（若修改了 `PROXY_PORT`，使用对应端口），然后点击「重新加载」。
+页面当前预填地址为 `http://localhost:8090`，不会自动读取 `.env`。
+
+页面支持切换图层，并显示成功、失败的瓦片数量和最近请求的瓦片坐标。
+加载页面需要能访问 `unpkg.com`，以获取 Leaflet 样式和脚本。
+若页面来自 HTTPS 网站，浏览器可能会拦截对本机 HTTP 代理的请求；直接打开此 HTML 文件或通过本机 HTTP 服务访问。
 
 ## 缓存
 
