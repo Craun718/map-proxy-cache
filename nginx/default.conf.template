@@ -13,6 +13,8 @@ proxy_cache_path /var/cache/nginx/tiles
 server {
     listen 80;
     server_name _;
+    resolver ${TILE_DNS_RESOLVER} valid=30s;
+    resolver_timeout 5s;
 
     # 健康检查
     location = /health {
@@ -21,18 +23,19 @@ server {
     }
 
     # 切片代理
-    # 匹配 /{layer}/{z}/{x}/{y}.ext，layer 为天地图图层名（vec/img/cva/cia/ter/cta）
+    # 匹配 /{layer}/{z}/{x}/{y}.ext，layer 的含义由图源决定
     # z/x/y 为切片坐标，扩展名可选
     location ~* ^/(?<layer>\w+)/(?<z>\d+)/(?<x>\d+)/(?<y>\d+)(?:\.\w+)?$ {
-        # 启动时由官方 Nginx 镜像从环境变量填入天地图 token
-        # ${layer}_w 会根据请求的 layer 自动变成 vec_w/img_w 等
-        set $upstream_url "https://t0.tianditu.gov.cn/DataServer?T=${layer}_w&x=$x&y=$y&l=$z&tk=${TIANDITU_TOKEN}";
+        # envsubst 只替换配置变量，URL 内的坐标变量由 Nginx 在请求时展开
+        set $tile_api_key "${TILE_API_KEY}";
+        set $upstream_url "${TILE_UPSTREAM_URL}";
 
         proxy_pass $upstream_url;
 
         # 缓存设置
         proxy_cache tiles;
-        proxy_cache_key "$layer/$z/$x/$y";
+        # 包含完整上游 URL，切换图源或鉴权后不会命中旧图源的缓存
+        proxy_cache_key "$upstream_url";
         # 并发请求同一个切片时只放一个请求去上游，其余等待结果（防击穿）
         proxy_cache_lock on;
         proxy_cache_lock_age 10s;
@@ -43,12 +46,12 @@ server {
         proxy_cache_use_stale error timeout updating;
 
         # 上游请求头
-        proxy_set_header Host t0.tianditu.gov.cn;
+        proxy_set_header Host ${TILE_UPSTREAM_HOST};
         proxy_set_header User-Agent "Mozilla/5.0 (compatible; tiles-proxy/1.0)";
 
-        # TLS 设置（天地图走 HTTPS）
+        # HTTPS 图源的 TLS 设置
         proxy_ssl_server_name on;
-        proxy_ssl_name t0.tianditu.gov.cn;
+        proxy_ssl_name ${TILE_UPSTREAM_HOST};
         proxy_ssl_protocols TLSv1.2 TLSv1.3;
 
         # 丢弃上游的 Set-Cookie，防止影响缓存

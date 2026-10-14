@@ -1,16 +1,41 @@
 # tiles-proxy
 
-nginx 切片缓存代理，针对天地图，Docker 一键启动。
+Nginx 切片缓存代理，默认使用天地图，支持配置其他 XYZ 图源，Docker 一键启动。
 
 ## 使用
 
 1. `cp .env.example .env`
-2. 编辑 `.env`，把 `YOUR_TOKEN_HERE` 换成你的天地图 token
+2. 编辑 `.env`，把 `TILE_API_KEY` 的 `YOUR_TOKEN_HERE` 换成你的天地图 token
 3. `docker compose up -d`
 
-Docker Compose 自动读取 `.env` 并传入 `TIANDITU_TOKEN`，Nginx 启动时根据
-[配置模板](nginx/default.conf.template) 生成配置。Token 未设置或为空时，Compose 会报错。
-修改 Token 后运行 `docker compose up -d --force-recreate proxy` 使其生效。
+Docker Compose 自动读取 `.env` 并传入图源配置，Nginx 启动时根据
+[配置模板](nginx/default.conf.template) 生成配置。上游 URL 和 Host 必须填写。
+修改配置后运行 `docker compose up -d --force-recreate proxy` 使其生效。
+旧版 `.env` 的 `TIANDITU_TOKEN` 请迁移为 `TILE_API_KEY`，并补齐示例中的上游 URL 和 Host。
+
+## 切换图源
+
+在 `.env` 中配置：
+
+| 变量 | 用途 |
+|------|------|
+| `TILE_UPSTREAM_URL` | 上游 URL 模板，支持 `$layer`、`$z`、`$x`、`$y` 和 `$tile_api_key` |
+| `TILE_UPSTREAM_HOST` | 上游 Host 和 TLS SNI 域名，不含协议或端口 |
+| `TILE_API_KEY` | API Key 或 Token，无需鉴权时留空 |
+| `TILE_DNS_RESOLVER` | DNS 地址，默认使用 Docker 内置 DNS `127.0.0.11` |
+
+URL 必须使用单引号，防止 Compose 展开 Nginx 变量。例如，对于使用标准 XYZ 路径的图源：
+
+```dotenv
+TILE_UPSTREAM_URL='https://tiles.example.com/$z/$x/$y.png'
+TILE_UPSTREAM_HOST=tiles.example.com
+TILE_API_KEY=
+```
+
+将示例域名替换为实际图源。请求入口仍为 `/{layer}/{z}/{x}/{y}.png`；
+URL 不使用 `$layer` 时，可使用任意图层名。缓存按完整上游 URL 区分，切换图源后不会返回旧图源切片。
+配置值会写入 Nginx 配置，请勿包含双引号、换行等 Nginx 配置语法字符。
+目前支持 XYZ 坐标和 URL 参数鉴权；需要 TMS 坐标翻转或自定义鉴权请求头的图源仍需调整模板。
 
 ## 请求格式
 
@@ -18,7 +43,7 @@ Docker Compose 自动读取 `.env` 并传入 `TIANDITU_TOKEN`，Nginx 启动时�
 http://localhost:8080/{layer}/{z}/{x}/{y}.png
 ```
 
-`{layer}` 对应天地图图层：
+默认图源下，`{layer}` 对应天地图图层：
 
 | layer | 说明 |
 |-------|------|
