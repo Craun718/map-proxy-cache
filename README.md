@@ -78,3 +78,8 @@ docker compose exec proxy du -sh /var/cache/nginx/tiles
 # 清空缓存
 docker compose down -v
 ```
+
+## 许可证
+
+本项目基于 [Apache License 2.0](LICENSE) 发布，版权归 Copyright 2026 ProblemPrincipal 所有。
+重新分发时请同时保留 [NOTICE](NOTICE) 文件中的署名信息。
