@@ -9,9 +9,10 @@ Nginx 切片缓存代理，默认使用天地图，支持配置其他 XYZ 图源
 3. `docker compose up -d`
 
 Docker Compose 自动读取 `.env` 并传入图源配置，Nginx 启动时根据
-[配置模板](nginx/default.conf.template) 生成配置。上游 URL 和 Host 必须填写。
+[配置模板](nginx/default.conf) 生成配置。上游 URL 和 Host 必须填写。
 修改配置后运行 `docker compose up -d --force-recreate proxy` 使其生效。
 旧版 `.env` 的 `TIANDITU_TOKEN` 请迁移为 `TILE_API_KEY`，并补齐示例中的上游 URL 和 Host。
+宿主机端口由 `PROXY_PORT` 控制，默认为 `8080`；端口冲突时可在 `.env` 中改为例如 `8082`，然后重建容器。
 
 ## 切换图源
 
@@ -53,6 +54,11 @@ http://localhost:8080/{layer}/{z}/{x}/{y}.png
 | `cia` | 影像注记 |
 | `ter` | 地形底图 |
 | `cta` | 地形注记 |
+
+## 验证代理
+
+启动代理后，在浏览器中打开 [leaflet-test.html](leaflet-test.html)。页面会请求 `http://localhost:8080`，
+显示成功和失败的瓦片数量；可以切换图层，或填写其他代理地址。若页面来自 HTTPS 网站，浏览器可能会拦截对本机 HTTP 代理的请求；直接打开此 HTML 文件或通过本机 HTTP 服务访问。
 
 ## 缓存
 
