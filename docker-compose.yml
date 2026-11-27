@@ -10,6 +10,7 @@ services:
       TILE_API_KEY: ${TILE_API_KEY:-}
       # 默认使用 Docker 容器内置 DNS。
       TILE_DNS_RESOLVER: ${TILE_DNS_RESOLVER:-127.0.0.11}
+      TILE_CACHE_MAX_SIZE: ${TILE_CACHE_MAX_SIZE:-10g}
       # 仅替换 TILE_ 开头的环境变量，保留 Nginx 的坐标和运行时变量。
       NGINX_ENVSUBST_FILTER: '^TILE_'
     volumes:
@@ -17,6 +18,11 @@ services:
       - tile-cache:/var/cache/nginx/tiles
     ports:
       - "${PROXY_PORT:-8080}:80"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
 volumes:
   tile-cache:

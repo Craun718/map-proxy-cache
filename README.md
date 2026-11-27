@@ -69,7 +69,9 @@ http://localhost:8080/{layer}/{z}/{x}/{y}.png
 
 ## 缓存
 
-默认缓存 100GB，30 天未访问自动淘汰。命中时响应头 `X-Cache-Status: HIT`，未命中为 `MISS`。
+磁盘切片缓存默认以 10 GiB 为淘汰阈值，可在 `.env` 中设置 `TILE_CACHE_MAX_SIZE`，例如 `5g`。Nginx 分批淘汰旧缓存，磁盘占用可短时超过阈值。30 天未访问的条目也会自动淘汰。命中时响应头 `X-Cache-Status: HIT`，未命中为 `MISS`。
+
+Docker 日志每 10 MB 轮转，最多保留 3 个文件。修改配置后运行 `docker compose up -d` 应用。
 
 ```bash
 # 查看缓存占用
