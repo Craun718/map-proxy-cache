@@ -14,6 +14,16 @@ Docker Compose 自动读取 `.env` 并传入图源配置，Nginx 启动时根据
 旧版 `.env` 的 `TIANDITU_TOKEN` 请迁移为 `TILE_API_KEY`，并补齐示例中的上游 URL 和 Host。
 宿主机端口由 `PROXY_PORT` 控制，默认为 `8080`；端口冲突时可在 `.env` 中改为例如 `8082`，然后重建容器。
 
+## 使用 Harbor 镜像
+
+默认使用 `nginx:1.27-alpine`。如果已将镜像同步到内网 Harbor，在 `.env` 中填写实际的仓库域名、项目和标签。
+
+```dotenv
+PROXY_IMAGE=harbor.example.com/maps/nginx:1.27-alpine
+```
+
+私有项目先运行 `docker login harbor.example.com`，再运行 `docker compose up -d`。
+
 ## 切换图源
 
 在 `.env` 中配置：

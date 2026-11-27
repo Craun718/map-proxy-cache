@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 services:
   proxy:
-    image: nginx:1.27-alpine
+    image: "${PROXY_IMAGE:-nginx:1.27-alpine}"
     environment:
       # 必填：在 .env 中设置上游 URL 模板和域名。
       TILE_UPSTREAM_URL: ${TILE_UPSTREAM_URL}
