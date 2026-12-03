@@ -1,0 +1,3 @@
+[submodule "tianditu-3dtiles-proxy"]
+	path = tianditu-3dtiles-proxy
+	url = https://github.com/Craun718/tianditu-3dtiles-proxy.git

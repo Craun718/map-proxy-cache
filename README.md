@@ -14,6 +14,41 @@ Docker Compose 自动读取 `.env` 并传入图源配置，Nginx 启动时根据
 旧版 `.env` 的 `TIANDITU_TOKEN` 请迁移为 `TILE_API_KEY`，并补齐示例中的上游 URL 和 Host。
 宿主机端口由 `PROXY_PORT` 控制，默认为 `8080`；端口冲突时可在 `.env` 中改为例如 `8082`，然后重建容器。
 
+## 启动天地图地形服务
+
+运行 `git submodule update --init` 拉取地形代理源码。在 `.env` 中设置具有天地图高程数据访问权限的 `TIANDITU_TOKEN`，然后运行 `docker compose --profile terrain up -d --build`。
+
+影像和地形共用 Nginx 的对外端口 `PROXY_PORT`，默认为 `8080`。`/terrain/` 由 Nginx 转发给 Compose 网络内的地形服务，该服务无需单独发布端口。地形最高级别由 `TERRAIN_MAX_LEVEL` 控制，默认为 14。
+
+## 访问路由
+
+下表路径均相对于 `http://localhost:8080`。如果修改了 `PROXY_PORT`，请使用配置的端口。`/terrain/` 下的接口需要启用 `terrain` profile。
+
+| 用途 | 路径 |
+| --- | --- |
+| Nginx 健康检查 | `/health` |
+| XYZ 瓦片 | `/{layer}/{z}/{x}/{y}.png`（扩展名可省略） |
+| 独立 3D Tiles 网格入口 | `/terrain/tileset.json` |
+| 独立 3D Tiles 子级清单 | `/terrain/tiles/{z}/{x}/{y}.json` |
+| 独立 3D Tiles 网格瓦片 | `/terrain/tiles/{z}/{x}/{y}.glb` |
+| Quantized Mesh 客户端配置地址 | `/terrain/quantized-mesh/`（客户端从该地址加载 `layer.json`） |
+| Quantized Mesh 图层清单 | `/terrain/quantized-mesh/layer.json` |
+| Quantized Mesh 地形瓦片 | `/terrain/quantized-mesh/{z}/{x}/{y}.terrain` |
+| GLB 地形入口 | `/terrain/3dtiles/tileset.json` |
+| GLB 地形瓦片 | `/terrain/3dtiles/{hemisphere}/{level}/{x}/{y}.glb` |
+| GLB 地形隐式分块子树 | `/terrain/3dtiles/{hemisphere}/{level}/{x}/{y}.subtree` |
+
+默认图源下，`{layer}` 对应天地图图层。
+
+| layer | 说明 |
+| ------- | ------ |
+| `vec` | 矢量底图 |
+| `cva` | 矢量注记 |
+| `img` | 影像底图 |
+| `cia` | 影像注记 |
+| `ter` | 地形底图 |
+| `cta` | 地形注记 |
+
 ## 使用 Harbor 镜像
 
 默认使用 `nginx:1.27-alpine`。如果已将镜像同步到内网 Harbor，在 `.env` 中填写实际的仓库域名、项目和标签。
@@ -43,29 +78,10 @@ TILE_UPSTREAM_HOST=tiles.example.com
 TILE_API_KEY=
 ```
 
-将示例域名替换为实际图源。请求入口仍为 `/{layer}/{z}/{x}/{y}.png`；
+将示例域名替换为实际图源。请求路径见[访问路由](#访问路由)。
 URL 不使用 `$layer` 时，可使用任意图层名。缓存按完整上游 URL 区分，切换图源后不会返回旧图源切片。
 配置值会写入 Nginx 配置，请勿包含双引号、换行等 Nginx 配置语法字符。
 目前支持 XYZ 坐标和 URL 参数鉴权；需要 TMS 坐标翻转或自定义鉴权请求头的图源仍需调整模板。
-
-## 请求格式
-
-```bash
-http://localhost:8080/{layer}/{z}/{x}/{y}.png
-```
-
-以上地址使用默认端口；若修改了 `PROXY_PORT`，请将 `8080` 替换为对应端口。
-
-默认图源下，`{layer}` 对应天地图图层：
-
-| layer | 说明 |
-| ------- | ------ |
-| `vec` | 矢量底图 |
-| `cva` | 矢量注记 |
-| `img` | 影像底图 |
-| `cia` | 影像注记 |
-| `ter` | 地形底图 |
-| `cta` | 地形注记 |
 
 ## 验证代理
 

@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: Apache-2.0
+FROM harbor.gxrs.net/open-library/node:22.23-bookworm-slim-linux-amd64 AS dependencies
+WORKDIR /app
+RUN npm install --global pnpm@12.24.0
+COPY package.json pnpm-lock.yaml ./
+RUN pnpm install --prod --frozen-lockfile
+
+FROM harbor.gxrs.net/open-library/node:22.23-bookworm-slim-linux-amd64
+WORKDIR /app
+ENV NODE_ENV=production
+COPY --from=dependencies /app/node_modules ./node_modules
+COPY package.json server.ts app.ts terrain.ts terrain-formats.ts ./
+USER node
+CMD ["node", "server.ts"]
