@@ -22,6 +22,8 @@ Docker Compose 自动读取 `.env` 并传入图源配置，Nginx 启动时根据
 
 ## 访问路由
 
+访问 `http://localhost:8080/docs/` 浏览 API 文档和试调接口。页面通过 jsDelivr 加载 Scalar，规范文件由代理同源提供，可在 `/docs/openapi.yaml` 下载。
+
 下表路径均相对于 `http://localhost:8080`。如果修改了 `PROXY_PORT`，请使用配置的端口。`/terrain/` 下的接口需要启用 `terrain` profile。
 
 | 用途 | 路径 |

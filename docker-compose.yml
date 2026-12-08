@@ -15,6 +15,7 @@ services:
       NGINX_ENVSUBST_FILTER: '^TILE_'
     volumes:
       - ./nginx/default.conf:/etc/nginx/templates/default.conf.template:ro
+      - ./docs:/usr/share/nginx/html/docs:ro
       - tile-cache:/var/cache/nginx/tiles
     ports:
       - "${PROXY_PORT:-8080}:80"

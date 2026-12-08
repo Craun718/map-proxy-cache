@@ -1,0 +1,183 @@
+openapi: 3.1.0
+info:
+  title: map-proxy-cache
+  version: '1.0'
+  description: 地图瓦片缓存代理和天地图地形接口。所有地形接口均需启用 Compose 的 terrain profile。
+servers:
+  - url: /
+tags:
+  - name: 服务状态
+  - name: XYZ 瓦片
+  - name: 3D Tiles 网格
+  - name: Quantized Mesh
+  - name: GLB 地形
+paths:
+  /health:
+    get:
+      tags: [服务状态]
+      operationId: getHealth
+      summary: 检查 Nginx 是否运行
+      responses:
+        '200':
+          description: Nginx 正常响应。
+          content:
+            text/plain:
+              schema: { type: string, example: "ok\n" }
+  /{layer}/{z}/{x}/{file}:
+    get:
+      tags: [XYZ 瓦片]
+      operationId: getXyzTile
+      summary: 获取 XYZ 瓦片
+      description: 文件名由行号及可选扩展名组成。响应媒体类型由配置的上游图源决定。
+      parameters:
+        - name: layer
+          in: path
+          required: true
+          description: 默认图源支持 vec、cva、img、cia、ter 和 cta。
+          schema: { type: string, example: vec }
+        - $ref: '#/components/parameters/Zoom'
+        - $ref: '#/components/parameters/Column'
+        - name: file
+          in: path
+          required: true
+          schema: { type: string, pattern: '^\d+(?:\.\w+)?$', example: '0.png' }
+      responses:
+        '200':
+          description: 上游瓦片。
+          headers:
+            X-Cache-Status:
+              description: Nginx 缓存状态，例如 HIT 或 MISS。
+              schema: { type: string }
+          content:
+            '*/*': {}
+        default:
+          description: 上游或代理返回的错误。
+  /terrain/tileset.json:
+    get:
+      tags: [3D Tiles 网格]
+      operationId: getSurfaceTileset
+      summary: 获取独立 3D Tiles 网格入口
+      responses:
+        '200':
+          $ref: '#/components/responses/Tileset'
+  /terrain/tiles/{z}/{x}/{file}:
+    get:
+      tags: [3D Tiles 网格]
+      operationId: getSurfaceTile
+      summary: 获取子级清单或 GLB 网格瓦片
+      description: 行号从北向南递增。使用 .json 获取子级清单，使用 .glb 获取网格瓦片。
+      parameters:
+        - $ref: '#/components/parameters/Zoom'
+        - $ref: '#/components/parameters/Column'
+        - name: file
+          in: path
+          required: true
+          schema: { type: string, pattern: '^(0|[1-9][0-9]*)\.(json|glb)$', example: '0.json' }
+      responses:
+        '200':
+          description: 3D Tiles 子级清单或二进制 GLB。
+          content:
+            application/json:
+              schema: { type: object }
+            model/gltf-binary: {}
+        '404':
+          $ref: '#/components/responses/InvalidTile'
+        default:
+          $ref: '#/components/responses/TerrainError'
+  /terrain/quantized-mesh/layer.json:
+    get:
+      tags: [Quantized Mesh]
+      operationId: getQuantizedMeshLayer
+      summary: 获取 Quantized Mesh 图层清单
+      description: CesiumTerrainProvider 的服务地址为 /terrain/quantized-mesh/。
+      responses:
+        '200':
+          description: 包含 EPSG:4326、TMS 方案、瓦片 URL 模板和可用范围的图层清单。
+          content:
+            application/json:
+              schema: { type: object }
+  /terrain/quantized-mesh/{z}/{x}/{y}.terrain:
+    get:
+      tags: [Quantized Mesh]
+      operationId: getQuantizedMeshTile
+      summary: 获取 Quantized Mesh 地形瓦片
+      description: 使用 TMS 坐标，行号从南向北递增。
+      parameters:
+        - $ref: '#/components/parameters/Zoom'
+        - $ref: '#/components/parameters/Column'
+        - name: y
+          in: path
+          required: true
+          schema: { type: integer, minimum: 0, example: 0 }
+      responses:
+        '200':
+          description: 二进制 Quantized Mesh 瓦片。
+          content:
+            application/vnd.quantized-mesh: {}
+        '404':
+          $ref: '#/components/responses/InvalidTile'
+        default:
+          $ref: '#/components/responses/TerrainError'
+  /terrain/3dtiles/tileset.json:
+    get:
+      tags: [GLB 地形]
+      operationId: getTerrainTileset
+      summary: 获取 GLB 地形入口
+      responses:
+        '200':
+          $ref: '#/components/responses/Tileset'
+  /terrain/3dtiles/{hemisphere}/{level}/{x}/{file}:
+    get:
+      tags: [GLB 地形]
+      operationId: getTerrainTile
+      summary: 获取 GLB 地形瓦片或隐式分块子树
+      description: 列号以半球为起点，行号从南向北递增。扩展名决定返回 GLB 或子树。
+      parameters:
+        - name: hemisphere
+          in: path
+          required: true
+          description: 0 为西半球，1 为东半球。
+          schema: { type: integer, enum: [0, 1], example: 0 }
+        - name: level
+          in: path
+          required: true
+          schema: { type: integer, minimum: 0, example: 0 }
+        - $ref: '#/components/parameters/Column'
+        - name: file
+          in: path
+          required: true
+          schema: { type: string, pattern: '^(0|[1-9][0-9]*)\.(glb|subtree)$', example: '0.glb' }
+      responses:
+        '200':
+          description: 二进制 GLB 或 3D Tiles 隐式分块子树。
+          content:
+            model/gltf-binary: {}
+            application/octet-stream: {}
+        '404':
+          $ref: '#/components/responses/InvalidTile'
+        default:
+          $ref: '#/components/responses/TerrainError'
+components:
+  parameters:
+    Zoom:
+      name: z
+      in: path
+      required: true
+      description: 瓦片层级。
+      schema: { type: integer, minimum: 0, example: 0 }
+    Column:
+      name: x
+      in: path
+      required: true
+      description: 瓦片列号。
+      schema: { type: integer, minimum: 0, example: 0 }
+  responses:
+    Tileset:
+      description: 3D Tiles 清单。
+      content:
+        application/json:
+          schema: { type: object }
+    InvalidTile:
+      description: 瓦片坐标、文件名或层级超出该接口支持范围。
+    TerrainError:
+      description: 地形服务不可用或回源失败。

@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>map-proxy-cache API 文档</title>
+</head>
+<body>
+  <div id="app"></div>
+  <p id="fallback">查看 <a href="./openapi.yaml">OpenAPI 规范</a></p>
+  <script type="module">
+    import { createApiReference } from 'https://registry.npmmirror.com/@scalar/api-reference/1.69.2/files/esm.js'
+    createApiReference('#app', { url: './openapi.yaml' })
+    document.querySelector('#fallback').hidden = true
+  </script>
+</body>
+</html>
