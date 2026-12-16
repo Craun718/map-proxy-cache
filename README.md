@@ -97,7 +97,9 @@ URL 不使用 `$layer` 时，可使用任意图层名。缓存按完整上游 UR
 
 ## 缓存
 
-磁盘切片缓存默认以 10 GiB 为淘汰阈值，可在 `.env` 中设置 `TILE_CACHE_MAX_SIZE`，例如 `5g`。Nginx 分批淘汰旧缓存，磁盘占用可短时超过阈值。30 天未访问的条目也会自动淘汰。命中时响应头 `X-Cache-Status: HIT`，未命中为 `MISS`。
+XYZ 瓦片和 `/terrain/` 地形接口的成功响应默认在 Nginx 缓存 30 天，浏览器缓存 365 天。命中时响应头 `X-Cache-Status: HIT`，未命中为 `MISS`。
+
+XYZ 和地形共用磁盘缓存，默认以 10 GiB 为淘汰阈值，可在 `.env` 中设置 `TILE_CACHE_MAX_SIZE`，例如 `5g`。Nginx 分批淘汰旧缓存，磁盘占用可短时超过阈值。30 天未访问的条目也会自动淘汰。
 
 Docker 日志每 10 MB 轮转，最多保留 3 个文件。修改配置后运行 `docker compose up -d` 应用。
 
