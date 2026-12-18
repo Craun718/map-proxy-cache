@@ -33,7 +33,15 @@ paths:
         - name: layer
           in: path
           required: true
-          description: 默认图源支持 vec、cva、img、cia、ter 和 cta。
+          description: |
+            默认天地图图源的图层代码及名称：
+
+            - `vec`：矢量底图
+            - `cva`：矢量注记
+            - `img`：影像底图
+            - `cia`：影像注记
+            - `ter`：地形底图（地形晕渲）
+            - `cta`：地形注记
           schema: { type: string, example: vec }
         - $ref: '#/components/parameters/Zoom'
         - $ref: '#/components/parameters/Column'
