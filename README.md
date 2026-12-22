@@ -6,7 +6,7 @@ Nginx 切片缓存代理，默认使用天地图，支持配置其他 XYZ 图源
 
 1. `git submodule update --init`，拉取地形代理源码
 2. `cp .env.example .env`
-3. 编辑 `.env`，配置影像和地形共用的 `TILE_API_KEY`。加载天地图高程瓦片需要此 Key 具备高程数据访问权限
+3. 编辑 `.env`，配置影像和地形共用的 `TILE_API_KEY`。加载天地图高程瓦片需要此 Key 具备服务端高程访问权限
 4. `docker compose up -d --build`，启动影像代理和地形服务
 
 Docker Compose 自动读取 `.env` 并传入图源配置，Nginx 启动时根据
