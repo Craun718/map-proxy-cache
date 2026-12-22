@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: map-proxy-cache
   version: '1.0'
-  description: 地图瓦片缓存代理和天地图地形接口。所有地形接口均需启用 Compose 的 terrain profile。
+  description: 地图瓦片缓存代理和天地图地形接口。
 servers:
   - url: /
 tags:

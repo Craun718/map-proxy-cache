@@ -2,6 +2,8 @@
 services:
   proxy:
     image: "${PROXY_IMAGE:-nginx:1.27-alpine}"
+    depends_on:
+      - terrain
     environment:
       # 必填：在 .env 中设置上游 URL 模板和域名。
       TILE_UPSTREAM_URL: ${TILE_UPSTREAM_URL}
@@ -26,7 +28,6 @@ services:
         max-file: "3"
 
   terrain:
-    profiles: [terrain]
     build:
       context: ./tianditu-3dtiles-proxy
       dockerfile: ../Dockerfile.terrain

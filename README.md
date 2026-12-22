@@ -4,9 +4,10 @@ Nginx 切片缓存代理，默认使用天地图，支持配置其他 XYZ 图源
 
 ## 使用
 
-1. `cp .env.example .env`
-2. 编辑 `.env`，把 `TILE_API_KEY` 的 `YOUR_TOKEN_HERE` 换成你的天地图 token
-3. `docker compose up -d`
+1. `git submodule update --init`，拉取地形代理源码
+2. `cp .env.example .env`
+3. 编辑 `.env`，为影像图层配置 `TILE_API_KEY`，为天地图高程瓦片配置有高程数据访问权限的 `TIANDITU_TOKEN`
+4. `docker compose up -d --build`，启动影像代理和地形服务
 
 Docker Compose 自动读取 `.env` 并传入图源配置，Nginx 启动时根据
 [配置模板](nginx/default.conf) 生成配置。上游 URL 和 Host 必须填写。
@@ -14,17 +15,15 @@ Docker Compose 自动读取 `.env` 并传入图源配置，Nginx 启动时根据
 旧版 `.env` 的 `TIANDITU_TOKEN` 请迁移为 `TILE_API_KEY`，并补齐示例中的上游 URL 和 Host。
 宿主机端口由 `PROXY_PORT` 控制，默认为 `8080`；端口冲突时可在 `.env` 中改为例如 `8082`，然后重建容器。
 
-## 启动天地图地形服务
+## 天地图地形服务
 
-运行 `git submodule update --init` 拉取地形代理源码。在 `.env` 中设置具有天地图高程数据访问权限的 `TIANDITU_TOKEN`，然后运行 `docker compose --profile terrain up -d --build`。
-
-影像和地形共用 Nginx 的对外端口 `PROXY_PORT`，默认为 `8080`。`/terrain/` 由 Nginx 转发给 Compose 网络内的地形服务，该服务无需单独发布端口。地形最高级别由 `TERRAIN_MAX_LEVEL` 控制，默认为 14。
+影像和地形共用 Nginx 的对外端口 `PROXY_PORT`，默认为 `8080`。Compose 会随代理启动 `terrain`，由 Nginx 将 `/terrain/` 转发给它。地形最高级别由 `TERRAIN_MAX_LEVEL` 控制，默认为 14。
 
 ## 访问路由
 
 访问 `http://localhost:8080/docs/` 浏览 API 文档和试调接口。页面通过 jsDelivr 加载 Scalar，规范文件由代理同源提供，可在 `/docs/openapi.yaml` 下载。
 
-下表路径均相对于 `http://localhost:8080`。如果修改了 `PROXY_PORT`，请使用配置的端口。`/terrain/` 下的接口需要启用 `terrain` profile。
+下表路径均相对于 `http://localhost:8080`。如果修改了 `PROXY_PORT`，请使用配置的端口。
 
 | 用途 | 路径 |
 | --- | --- |
