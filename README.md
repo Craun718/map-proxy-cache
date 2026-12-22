@@ -6,13 +6,13 @@ Nginx 切片缓存代理，默认使用天地图，支持配置其他 XYZ 图源
 
 1. `git submodule update --init`，拉取地形代理源码
 2. `cp .env.example .env`
-3. 编辑 `.env`，为影像图层配置 `TILE_API_KEY`，为天地图高程瓦片配置有高程数据访问权限的 `TIANDITU_TOKEN`
+3. 编辑 `.env`，配置影像和地形共用的 `TILE_API_KEY`。加载天地图高程瓦片需要此 Key 具备高程数据访问权限
 4. `docker compose up -d --build`，启动影像代理和地形服务
 
 Docker Compose 自动读取 `.env` 并传入图源配置，Nginx 启动时根据
 [配置模板](nginx/default.conf) 生成配置。上游 URL 和 Host 必须填写。
-修改配置后运行 `docker compose up -d --force-recreate proxy` 使其生效。
-旧版 `.env` 的 `TIANDITU_TOKEN` 请迁移为 `TILE_API_KEY`，并补齐示例中的上游 URL 和 Host。
+修改 `.env` 后运行 `docker compose up -d`。修改 Nginx 模板后运行
+`docker compose up -d --force-recreate proxy`。
 宿主机端口由 `PROXY_PORT` 控制，默认为 `8080`；端口冲突时可在 `.env` 中改为例如 `8082`，然后重建容器。
 
 ## 天地图地形服务
@@ -68,7 +68,7 @@ PROXY_IMAGE=harbor.example.com/maps/nginx:1.27-alpine
 | ------ | ------ |
 | `TILE_UPSTREAM_URL` | 上游 URL 模板，支持 `$layer`、`$z`、`$x`、`$y` 和 `$tile_api_key` |
 | `TILE_UPSTREAM_HOST` | 上游 Host 和 TLS SNI 域名，不含协议或端口 |
-| `TILE_API_KEY` | API Key 或 Token，无需鉴权时留空 |
+| `TILE_API_KEY` | 影像和地形共用的 API Key。需要上游鉴权或加载天地图高程瓦片时填写 |
 | `TILE_DNS_RESOLVER` | DNS 地址，默认使用 Docker 内置 DNS `127.0.0.11` |
 
 URL 必须使用单引号，防止 Compose 展开 Nginx 变量。例如，对于使用标准 XYZ 路径的图源：

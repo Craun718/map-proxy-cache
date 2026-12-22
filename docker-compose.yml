@@ -34,7 +34,7 @@ services:
     environment:
       HOST: 0.0.0.0
       PORT: 3000
-      TIANDITU_TOKEN: "${TIANDITU_TOKEN:-}"
+      TIANDITU_TOKEN: "${TILE_API_KEY:-}"
       TERRAIN_MAX_LEVEL: "${TERRAIN_MAX_LEVEL:-14}"
     logging:
       driver: json-file
