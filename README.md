@@ -68,6 +68,7 @@ PROXY_IMAGE=harbor.example.com/maps/nginx:1.27-alpine
 | ------ | ------ |
 | `TILE_UPSTREAM_URL` | 上游 URL 模板，支持 `$layer`、`$z`、`$x`、`$y` 和 `$tile_api_key` |
 | `TILE_UPSTREAM_HOST` | 上游 Host 和 TLS SNI 域名，不含协议或端口 |
+| `TILE_LOAD_BALANCE` | 默认 `1`，将天地图二维瓦片和三维地形回源分配到 `t0`–`t7`。设为 `0` 时使用固定上游 |
 | `TILE_API_KEY` | 影像和地形共用的 API Key。需要上游鉴权或加载天地图高程瓦片时填写 |
 | `TILE_DNS_RESOLVER` | DNS 地址，默认使用 Docker 内置 DNS `127.0.0.11` |
 
@@ -81,6 +82,9 @@ TILE_API_KEY=
 
 将示例域名替换为实际图源。请求路径见[访问路由](#访问路由)。
 URL 不使用 `$layer` 时，可使用任意图层名。缓存按完整上游 URL 区分，切换图源后不会返回旧图源切片。
+当天地图 URL 和 Host 都指向 `t0`–`t7.tianditu.gov.cn` 之一时，二维代理按原始瓦片 URL 哈希等权选取回源域名。启停负载均衡可继续使用已有缓存。自定义二维图源使用配置的 URL 和 Host。
+
+三维地形按全球瓦片坐标分配 `/mapservice/swdx` 回源，3D Tiles、GLB 和 Quantized Mesh 共用该分配逻辑及高程缓存。关闭负载均衡时，地形服务使用 `TILE_UPSTREAM_HOST` 中的天地图分片域名。配置自定义二维图源时，地形固定回源使用 `t0.tianditu.gov.cn`。
 配置值会写入 Nginx 配置，请勿包含双引号、换行等 Nginx 配置语法字符。
 目前支持 XYZ 坐标和 URL 参数鉴权；需要 TMS 坐标翻转或自定义鉴权请求头的图源仍需调整模板。
 

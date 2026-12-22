@@ -8,6 +8,7 @@ services:
       # 必填：在 .env 中设置上游 URL 模板和域名。
       TILE_UPSTREAM_URL: ${TILE_UPSTREAM_URL}
       TILE_UPSTREAM_HOST: ${TILE_UPSTREAM_HOST}
+      TILE_LOAD_BALANCE: ${TILE_LOAD_BALANCE:-1}
       # 可选：无需鉴权的图源可以留空。
       TILE_API_KEY: ${TILE_API_KEY:-}
       # 默认使用 Docker 容器内置 DNS。
@@ -35,6 +36,8 @@ services:
       HOST: 0.0.0.0
       PORT: 3000
       TIANDITU_TOKEN: "${TILE_API_KEY:-}"
+      TILE_LOAD_BALANCE: "${TILE_LOAD_BALANCE:-1}"
+      TIANDITU_UPSTREAM_HOST: "${TILE_UPSTREAM_HOST}"
       TERRAIN_MAX_LEVEL: "${TERRAIN_MAX_LEVEL:-14}"
     logging:
       driver: json-file
