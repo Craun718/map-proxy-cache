@@ -32,6 +32,8 @@ services:
     build:
       context: ./tianditu-3dtiles-proxy
       dockerfile: ../Dockerfile.terrain
+      args:
+        TERRAIN_NODE_IMAGE: "${TERRAIN_NODE_IMAGE:-node:22-bookworm-slim}"
     environment:
       HOST: 0.0.0.0
       PORT: 3000

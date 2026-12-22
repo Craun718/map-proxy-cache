@@ -1,11 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0
-FROM harbor.gxrs.net/open-library/node:22.23-bookworm-slim-linux-amd64 AS dependencies
+ARG TERRAIN_NODE_IMAGE=node:22-bookworm-slim
+FROM ${TERRAIN_NODE_IMAGE} AS dependencies
 WORKDIR /app
 RUN npm install --global pnpm@12.24.0
 COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --prod --frozen-lockfile
 
-FROM harbor.gxrs.net/open-library/node:22.23-bookworm-slim-linux-amd64
+FROM ${TERRAIN_NODE_IMAGE}
 WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=dependencies /app/node_modules ./node_modules

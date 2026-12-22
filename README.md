@@ -52,13 +52,14 @@ Docker Compose 自动读取 `.env` 并传入图源配置，Nginx 启动时根据
 
 ## 使用 Harbor 镜像
 
-默认使用 `nginx:1.27-alpine`。如果已将镜像同步到内网 Harbor，在 `.env` 中填写实际的仓库域名、项目和标签。
+代理默认使用 `nginx:1.27-alpine`，地形构建默认使用 `node:22-bookworm-slim`。如果已将镜像同步到内网 Harbor，在 `.env` 中填写实际的仓库域名、项目和标签。
 
 ```dotenv
 PROXY_IMAGE=harbor.example.com/maps/nginx:1.27-alpine
+TERRAIN_NODE_IMAGE=harbor.example.com/maps/node:22-bookworm-slim
 ```
 
-私有项目先运行 `docker login harbor.example.com`，再运行 `docker compose up -d`。
+私有项目先运行 `docker login harbor.example.com`，再运行 `docker compose up -d --build`。
 
 ## 切换图源
 
