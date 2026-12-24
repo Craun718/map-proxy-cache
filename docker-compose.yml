@@ -54,5 +54,5 @@ volumes:
     driver_opts:
       type: none
       o: bind
-      # 指向限额文件系统内已创建的子目录，文件系统未挂载时该目录应不存在。
-      device: "${TILE_CACHE_HOST_PATH:?Set TILE_CACHE_HOST_PATH to an existing quota-backed cache directory}"
+      # 指向限额文件系统内已创建的子目录（默认 ./data/tiles），未挂载时该目录应不存在。
+      device: "${TILE_CACHE_HOST_PATH:-./data/tiles}"
