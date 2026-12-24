@@ -17,7 +17,7 @@ Docker Compose 自动读取 `.env` 并传入图源配置，Nginx 启动时根据
 
 ## 天地图地形服务
 
-影像和地形共用 Nginx 的对外端口 `PROXY_PORT`，默认为 `8080`。Compose 会随代理启动 `terrain`，由 Nginx 将 `/terrain/` 转发给它。地形最高级别由 `TERRAIN_MAX_LEVEL` 控制，默认为 14。
+影像和地形共用 Nginx 的对外端口 `PROXY_PORT`，默认为 `8080`。Compose 会随代理启动 `terrain`，由 Nginx 将 `/terrain/` 转发给它。地形最高级别由 `TERRAIN_MAX_LEVEL` 控制，默认为 11。
 
 ## 访问路由
 

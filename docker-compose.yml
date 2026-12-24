@@ -41,7 +41,7 @@ services:
       TIANDITU_TOKEN: "${TILE_API_KEY:-}"
       TILE_LOAD_BALANCE: "${TILE_LOAD_BALANCE:-1}"
       TIANDITU_UPSTREAM_HOST: "${TILE_UPSTREAM_HOST}"
-      TERRAIN_MAX_LEVEL: "${TERRAIN_MAX_LEVEL:-14}"
+      TERRAIN_MAX_LEVEL: "${TERRAIN_MAX_LEVEL:-11}"
     logging:
       driver: json-file
       options:
