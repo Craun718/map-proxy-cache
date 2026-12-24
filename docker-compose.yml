@@ -13,14 +13,14 @@ services:
       TILE_API_KEY: ${TILE_API_KEY:-}
       # 默认使用 Docker 容器内置 DNS。
       TILE_DNS_RESOLVER: ${TILE_DNS_RESOLVER:-127.0.0.11}
-      # 默认给 10 GiB 缓存卷预留 1 GiB，卷容量变化时相应调整。
-      TILE_CACHE_MAX_SIZE: ${TILE_CACHE_MAX_SIZE:-9g}
+      # 磁盘切片缓存上限，默认 10g。
+      TILE_CACHE_MAX_SIZE: ${TILE_CACHE_MAX_SIZE:-10g}
       # 仅替换 TILE_ 开头的环境变量，保留 Nginx 的坐标和运行时变量。
       NGINX_ENVSUBST_FILTER: '^TILE_'
     volumes:
       - ./nginx/default.conf:/etc/nginx/templates/default.conf.template:ro
       - ./docs:/usr/share/nginx/html/docs:ro
-      - tile-cache-limited:/var/cache/nginx/tiles
+      - tile-cache:/var/cache/nginx/tiles
     ports:
       - "${PROXY_PORT:-8080}:80"
     logging:
@@ -49,10 +49,4 @@ services:
         max-file: "3"
 
 volumes:
-  tile-cache-limited:
-    driver: local
-    driver_opts:
-      type: none
-      o: bind
-      # 指向限额文件系统内已创建的子目录（默认 ./data/tiles），未挂载时该目录应不存在。
-      device: "${TILE_CACHE_HOST_PATH:-./data/tiles}"
+  tile-cache:
