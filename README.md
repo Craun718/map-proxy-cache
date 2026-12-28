@@ -17,7 +17,9 @@ Docker Compose 自动读取 `.env` 并传入图源配置，Nginx 启动时根据
 
 ## 天地图地形服务
 
-影像和地形共用 Nginx 的对外端口 `PROXY_PORT`，默认为 `8080`。Compose 会随代理启动 `terrain`，由 Nginx 将 `/terrain/` 转发给它。地形最高级别由 `TERRAIN_MAX_LEVEL` 控制，默认为 11。
+影像和地形共用 Nginx 的对外端口 `PROXY_PORT`，默认为 `8080`。Compose 会随代理启动 `terrain`，由 Nginx 将 `/terrain/` 转发给它。地形最高级别由 `TERRAIN_MAX_LEVEL` 控制，默认为 11（与天地图 `elv_c` 的真实最高有效层级一致）。
+
+0～4 级提供全球零高程基础层；5 级及以上按天地图 `elv_c` 实际覆盖（中国陆地及周边）实时回源，Quantized Mesh 通过 `layer.json` 的 `metadataAvailability` 与瓦片内置 `metadata` 扩展向 Cesium 声明真实可用子块，GLB 地形通过 `.subtree` 位图声明子块可用性，避免客户端对海域或境外无数据区域发出 404 请求。
 
 ## 访问路由
 
