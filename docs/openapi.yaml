@@ -97,10 +97,14 @@ paths:
       tags: [Quantized Mesh]
       operationId: getQuantizedMeshLayer
       summary: 获取 Quantized Mesh 图层清单
-      description: CesiumTerrainProvider 的服务地址为 /terrain/quantized-mesh/。
+      description: |
+        CesiumTerrainProvider 的服务地址为 `/terrain/quantized-mesh/`。
+        投影为 `EPSG:4326`，`scheme` 为 `tms`（行号从南向北递增，与 XYZ 影像瓦片不同）。
+        清单通过 `extensions: ["metadata"]` 与 `metadataAvailability: 1` 声明逐级动态可用性：
+        0～4 级提供全球零高程基础层，5 级及以上按天地图 `elv_c` 实际覆盖范围（中国陆地及周边，最高有效层级为 11 级）由父瓦片内置的 `metadata` 扩展返回真实可用子块。
       responses:
         '200':
-          description: 包含 EPSG:4326、TMS 方案、瓦片 URL 模板和可用范围的图层清单。
+          description: 包含 EPSG:4326、TMS 方案、瓦片 URL 模板与 `metadataAvailability` 的图层清单。
           content:
             application/json:
               schema: { type: object }
@@ -109,7 +113,10 @@ paths:
       tags: [Quantized Mesh]
       operationId: getQuantizedMeshTile
       summary: 获取 Quantized Mesh 地形瓦片
-      description: 使用 TMS 坐标，行号从南向北递增。
+      description: |
+        请通过 `/terrain/quantized-mesh/layer.json` 发现可用瓦片。
+        使用 `EPSG:4326` + `tms` 坐标（行号从南向北递增），响应末尾附带 Quantized Mesh `metadata` 扩展声明子块真实可用性。
+        返回 404 表示坐标/层级越界，或该块在天地图上游无高程数据（并非客户端应翻转 Y 轴）。
       parameters:
         - $ref: '#/components/parameters/Zoom'
         - $ref: '#/components/parameters/Column'
@@ -119,7 +126,7 @@ paths:
           schema: { type: integer, minimum: 0, example: 0 }
       responses:
         '200':
-          description: 二进制 Quantized Mesh 瓦片。
+          description: 二进制 Quantized Mesh 瓦片（含 metadata 扩展）。
           content:
             application/vnd.quantized-mesh: {}
         '404':
@@ -139,7 +146,7 @@ paths:
       tags: [GLB 地形]
       operationId: getTerrainTile
       summary: 获取 GLB 地形瓦片或隐式分块子树
-      description: 列号以半球为起点，行号从南向北递增。扩展名决定返回 GLB 或子树。
+      description: 列号以半球为起点，行号从南向北递增。扩展名决定返回 GLB 或子树，`.subtree` 中的 `childSubtreeAvailability` 按天地图上游真实可用子块生成。
       parameters:
         - name: hemisphere
           in: path
