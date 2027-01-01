@@ -102,9 +102,21 @@ URL 不使用 `$layer` 时，可使用任意图层名。缓存按完整上游 UR
 
 ## 缓存
 
-XYZ 瓦片和 `/terrain/` 地形接口的成功响应默认在 Nginx 缓存 30 天，浏览器缓存 365 天。命中时响应头 `X-Cache-Status: HIT`，未命中为 `MISS`。
+| 资源 | Nginx 缓存 | 浏览器缓存 |
+| --- | --- | --- |
+| XYZ 瓦片成功响应 | 默认 30 天，受上游缓存头影响 | 365 天 |
+| 地形瓦片成功响应 | 30 天 | 365 天 |
+| 地形入口清单成功响应 | `BYPASS` | `no-cache` |
+| 地形瓦片 `404` | 30 秒 | `no-store` |
 
-地形的 `404` 响应在 Nginx 缓存 30 秒，并通过 `Cache-Control: no-store` 禁止浏览器缓存。天地图 HTTPS 影像按分片复用回源连接，分片地址随 DNS 刷新。自定义代理镜像需要 Nginx 1.27.3 或更新版本。
+响应头 `X-Cache-Status` 表示 Nginx 缓存状态，`HIT` 表示命中，`MISS` 表示未命中，`BYPASS` 表示跳过缓存。
+以下三个地形入口清单会随 `TERRAIN_MAX_LEVEL` 变化，因此每次请求都跳过 Nginx 缓存，浏览器复用前也需重新验证。
+
+- `/terrain/tileset.json`
+- `/terrain/3dtiles/tileset.json`
+- `/terrain/quantized-mesh/layer.json`
+
+天地图 HTTPS 影像按分片复用回源连接，分片地址随 DNS 刷新。自定义代理镜像需要 Nginx 1.27.3 或更新版本。
 
 XYZ 和地形共用磁盘缓存，默认以 10 GiB 为淘汰阈值，可在 `.env` 中设置 `TILE_CACHE_MAX_SIZE`，例如 `5g`。Nginx 分批淘汰旧缓存，磁盘占用可短时超过阈值。30 天未访问的条目也会自动淘汰。
 
