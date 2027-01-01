@@ -126,6 +126,8 @@
       function resetCounters() {
         loaded = 0;
         failed = 0;
+        health.dataset.state = "checking";
+        health.textContent = "代理状态：检查中";
         tileCount.textContent = "已加载瓦片：0";
         tileErrors.textContent = "失败瓦片：0";
         lastTile.textContent = "最近瓦片：等待请求";
